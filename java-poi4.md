@@ -1,4 +1,5 @@
 # 设置单元格格式
+poi4填入数据是不需要先设置格式的。以下是 开始>数字>设置单元格格式的内容,一般情况不用用到。
 ## 日期
 ```java	
     XSSFCellStyle dateStyle = workbook.createCellStyle();
