@@ -66,6 +66,7 @@ public class TestController {
 能够成功发到elk
 # 2.elk与log
 3)logstash.conf。文件内容如下：
+```yml
 input { 
   log4j {
     host => "0.0.0.0"
@@ -76,6 +77,7 @@ input {
 output {
   elasticsearch { hosts => ["127.0.0.1"] }
 }
+```
 4)$PWD是当前目录的意思。
 sudo docker run  -d -v "$PWD":/config-dir -p 3456:3456 logstash:2.3.3 logstash -f /config-dir/logstash.conf
 使用1中的方法即可发送日志到elk
