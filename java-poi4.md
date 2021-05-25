@@ -32,6 +32,7 @@ poi4填入数据是不需要先设置格式的。以下是 开始>数字>设置�
 说明:.setCellType(CellType.NUMERIC)是必须的,"0_ "中_后面有一个空格,这个是在(另存为xml的)xml里找到的格式。
 # 单元格添加批注
 参考：https://stackoverflow.com/questions/44491860/how-to-add-comment-by-apache-poi?utm_medium=organic&utm_source=google_rich_qa&utm_campaign=google_rich_qa
+
 实际参考：https://www.cnblogs.com/longronglang/p/13594025.html
 ```java
 	// 前四个参数是坐标点,后四个参数是编辑和显示批注时的大小.
