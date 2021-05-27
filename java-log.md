@@ -80,3 +80,75 @@ output {
 ```
 4)
 使用1中的方法即可发送日志到elk
+## 使用log4j2
+1)logstash.conf
+```yml
+input { 
+ # 添加tcp。可以去掉log4j
+  log4j {
+    mode => "server"
+    host => "0.0.0.0"
+    port => 3456
+    type => "log4j"
+  }
+    tcp {  
+        port => 4567
+        codec => json
+	type =>"log4j2"
+    }  
+}
+output {
+elasticsearch { hosts => ["127.0.0.1"] }
+}
+```
+2）与springboot
+pom
+```xml
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-web</artifactId>
+                        <exclusions>
+                            <exclusion>
+                                <groupId>org.springframework.boot</groupId>
+                                <artifactId>spring-boot-starter-logging</artifactId>
+                            </exclusion>
+                        </exclusions>
+        </dependency>
+        <!-- 引入log4j2依赖 -->
+                <dependency>
+                    <groupId>org.springframework.boot</groupId>
+                    <artifactId>spring-boot-starter-log4j2</artifactId>
+                </dependency>
+```
+resources/log4j2-spring.xml
+简单配置。文件命名为log4j2-spring时不用到application指定文件
+```xml
+<?xml version="1.0" encoding="UTF-8"?>
+<!--Configuration后面的status，这个用于设置log4j2自身内部的信息输出，可以不设置，当设置成trace时，你会看到log4j2内部各种详细输出-->
+<!--monitorInterval：Log4j能够自动检测修改配置 文件和重新配置本身，设置间隔秒数-->
+<Configuration>
+    <Properties>
+        <!-- 格式化输出：%date表示日期，%thread表示线程名，%-5level：级别从左显示5个字符宽度 %msg：日志消息，%n是换行符-->
+        <!-- %logger{36} 表示 Logger 名字最长36个字符 -->
+        <property name="LOG_PATTERN" value="%date{HH:mm:ss.SSS} [%thread] %-5level %logger{36} - %msg%n" />
+
+    </Properties>
+    <Appenders>
+        <Socket name="Socket" host="localhost" port="4567">
+            <JsonLayout compact="true" eventEol="true" />
+        </Socket>
+        <console name="Console" target="SYSTEM_OUT">
+            <!--输出日志的格式-->
+            <PatternLayout pattern="${LOG_PATTERN}"/>
+            <!--控制台只输出level及其以上级别的信息（onMatch），其他的直接拒绝（onMismatch）-->
+            <ThresholdFilter level="info" onMatch="ACCEPT" onMismatch="DENY"/>
+        </console>
+    </Appenders>
+    <Loggers>
+        <Root level="info">
+            <appender-ref ref="Console"/>
+            <AppenderRef ref="Socket"/>
+        </Root>
+    </Loggers>
+</Configuration>
+```
