@@ -1,3 +1,4 @@
+[toc]
 # 1.log与springboot
 ## 1. spring-boot高版本(已知1.5.6以上)都不再支持log4j,而是支持log4j2，log4j2使用xml配置，log4j使用properties可以在properties中使用变量。
 ## 2. 使用log1
